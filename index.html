@@ -137,74 +137,140 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #D4CEC2; border-radius: 9999px; }
-  </style>
+  
+    /* Multilingual layout safety: long German/French labels must never escape cards. */
+    select, input, textarea { max-width: 100%; min-width: 0; }
+    button { min-width: 0; max-width: 100%; }
+    .lux-card button, .lux-card select, .lux-card input, .lux-card textarea { min-width: 0; max-width: 100%; }
+    .lux-card button span, .lux-card label, .lux-card p, .lux-card h1, .lux-card h2, .lux-card h3 { overflow-wrap: anywhere; }
+    .portal-tab { min-width: 0; }
+    .portal-tab span { min-width: 0; overflow-wrap: anywhere; }
+    #select-lang { width: clamp(92px, 10vw, 124px); }
+    #select-region { width: clamp(112px, 12vw, 145px); }
+    #intro-overlay { overflow-y: auto; overscroll-behavior: contain; }
+    .salon-landing { background: #09090b; color: #f8f6f0; }
+    .salon-landing .landing-shell { width: min(1240px, calc(100% - 40px)); margin-inline: auto; }
+    .salon-landing .landing-link { color: #c9c4b8; transition: color .2s ease; }
+    .salon-landing .landing-link:hover { color: #f4d58b; }
+    .salon-landing .landing-panel { background: linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 80px -48px rgba(214,164,67,.34); backdrop-filter: blur(18px); }
+    .salon-landing .landing-gold { color: #e8c477; }
+    .salon-landing .landing-cta { background: linear-gradient(135deg,#f0d18c,#bd8a31); color: #17130b; box-shadow: 0 14px 42px -18px rgba(219,174,88,.75); }
+    .salon-landing .landing-cta:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .salon-landing .landing-rail { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:thin; scrollbar-color:#98733a transparent; padding-bottom:14px; }
+    .salon-landing .landing-rail > article { flex:0 0 min(320px,82vw); scroll-snap-align:start; }
+    .salon-landing .landing-rail::-webkit-scrollbar { height:5px; }
+    .salon-landing .landing-rail::-webkit-scrollbar-thumb { background:#98733a; border-radius:20px; }
+    .landing-fade { animation: fadeUp .75s cubic-bezier(.16,1,.3,1) both; }
+    @media (max-width: 640px) {
+      .salon-landing .landing-shell { width: calc(100% - 28px); }
+      #select-lang { width: 98px; }
+      #select-region { width: 112px; }
+      .salon-landing .landing-hero-title { font-size: clamp(2.6rem,13vw,4.4rem); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .landing-fade, .salon-landing * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+</style>
 </head>
 <body class="min-h-screen antialiased selection:bg-amber-200 selection:text-zinc-900">
 
   <div id="top-progress"></div>
 
   <!-- ==================== CINEMATIC BRAND INTRO (codvex.dev -> Salon OS) ==================== -->
-  <div id="intro-overlay" class="fixed inset-0 z-50 bg-[#08080A] text-white flex flex-col items-center justify-center p-6 overflow-hidden">
-    <!-- Ambient Orbital Gold Rings -->
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-      <div class="w-[560px] h-[560px] rounded-full bg-amber-500/10 blur-[140px]"></div>
-      <div class="spin-slow absolute w-[460px] h-[460px] rounded-full border border-amber-400/10"></div>
-      <div class="spin-slow absolute w-[680px] h-[680px] rounded-full border border-white/[0.04]" style="animation-direction: reverse;"></div>
+  <div id="intro-overlay" class="salon-landing fixed inset-0 z-50 overflow-y-auto">
+    <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
+      <div class="absolute -top-48 left-[8%] h-[520px] w-[520px] rounded-full bg-amber-500/10 blur-[150px]"></div>
+      <div class="absolute right-[-12%] top-[28%] h-[560px] w-[560px] rounded-full bg-orange-800/10 blur-[160px]"></div>
+      <div class="absolute bottom-[-25%] left-[28%] h-[480px] w-[480px] rounded-full bg-yellow-600/[0.07] blur-[140px]"></div>
+      <div class="absolute inset-0 opacity-[0.08]" style="background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(to bottom,black,transparent 78%)"></div>
     </div>
+    <header class="landing-shell relative z-10 flex items-center justify-between gap-4 border-b border-white/10 py-5">
+      <a href="#landing-top" class="flex items-center gap-3 no-underline">
+        <span class="grid h-11 w-11 place-items-center rounded-2xl border border-amber-300/30 bg-gradient-to-br from-amber-300 to-amber-700 text-zinc-950 shadow-lg shadow-amber-500/20"><i data-lucide="scissors" class="h-5 w-5"></i></span>
+        <span><span class="block text-lg font-extrabold tracking-tight text-white">Salon <span class="font-display italic landing-gold">OS</span></span><span class="block text-[9px] uppercase tracking-[.28em] text-zinc-500">by codvex.dev</span></span>
+      </a>
+      <nav class="hidden items-center gap-7 text-[11px] font-semibold uppercase tracking-[.16em] md:flex">
+        <a class="landing-link" href="#landing-platform">Platform</a>
+        <a class="landing-link" href="#landing-workflow">How it works</a>
+        <a class="landing-link" href="#landing-roles">For every role</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <select id="landing-lang" aria-label="Choose language" class="rounded-xl border border-white/15 bg-white/5 px-2.5 py-2 text-xs font-semibold text-white outline-none">
+          <option class="text-zinc-900" value="en">English</option><option class="text-zinc-900" value="de">Deutsch</option><option class="text-zinc-900" value="fr">Français</option><option class="text-zinc-900" value="it">Italiano</option>
+        </select>
+        <button id="btn-launch-os" class="landing-cta inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition sm:px-5 sm:py-3"><span>Explore live workspace</span><i data-lucide="arrow-up-right" class="h-4 w-4"></i></button>
+      </div>
+    </header>
 
-    <!-- Stage 1: codvex.dev Reveal -->
-    <div id="intro-stage-1" class="relative z-10 flex flex-col items-center text-center max-w-xl">
-      <div class="w-18 h-18 p-[1.5px] rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 shadow-2xl shadow-amber-500/25 mb-6 animate-scale-in">
-        <div class="w-16 h-16 rounded-2xl bg-[#0D0D10] flex items-center justify-center">
-          <span class="text-amber-400 font-mono-num font-bold text-xl tracking-tight">&lt;/&gt;</span>
+    <section id="landing-top" class="landing-shell relative z-10 grid min-h-[650px] items-center gap-12 py-16 lg:grid-cols-[1.05fr_.95fr] lg:py-20">
+      <div class="landing-fade">
+        <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-300/20 bg-amber-200/[0.07] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[.2em] text-amber-200"><span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]"></span> Global salon management suite</div>
+        <p class="mb-4 text-[11px] font-bold uppercase tracking-[.32em] text-zinc-500">A calmer way to run your salon</p>
+        <h1 class="landing-hero-title max-w-3xl text-6xl font-semibold leading-[.98] tracking-[-.055em] text-white sm:text-7xl">Every detail.<br><span class="font-display italic landing-gold">Beautifully</span> in sync.</h1>
+        <p class="mt-7 max-w-xl text-sm leading-7 text-zinc-400 sm:text-base">Appointments, stylist workflows, client experience and business performance — brought together in one elegant operating system.</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <button id="btn-launch-os" class="landing-cta inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-extrabold transition">Enter Salon OS <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
+          <a href="#landing-platform" class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10">Discover the platform <i data-lucide="arrow-down" class="h-4 w-4"></i></a>
+        </div>
+        <div class="mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/10 pt-6 text-[10px] font-semibold uppercase tracking-[.17em] text-zinc-500">
+          <span><b class="mr-2 text-lg text-white">01</b> Client booking</span><span><b class="mr-2 text-lg text-white">02</b> Stylist desk</span><span><b class="mr-2 text-lg text-white">03</b> Owner HQ</span>
         </div>
       </div>
-      <p class="text-[11px] uppercase tracking-[0.38em] text-amber-400/90 font-semibold mb-3 animate-fade-up">Crafted By</p>
-      <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white animate-fade-up">
-        codvex<span class="text-amber-400">.dev</span>
-      </h1>
-      <p class="mt-3 text-sm sm:text-base text-zinc-400 max-w-md animate-fade-up">
-        Swiss-Precision Business Operating Systems · Built for Global Luxury Brands
-      </p>
-      <div class="mt-8 w-56 h-1 rounded-full bg-zinc-800 overflow-hidden">
-        <div id="intro-bar-1" class="h-full bg-gradient-to-r from-amber-500 via-yellow-200 to-amber-500 w-0 transition-all duration-[1500ms] ease-out"></div>
-      </div>
-    </div>
-
-    <!-- Stage 2: Salon OS Global Reveal -->
-    <div id="intro-stage-2" class="hidden relative z-10 flex flex-col items-center text-center max-w-2xl">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs text-zinc-300 mb-6 animate-fade-up">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span><strong class="text-amber-400 font-mono-num">codvex.dev</strong> · Global Salon Suite v4.0</span>
-      </div>
-      <div class="flex items-center gap-3.5 mb-3 animate-scale-in">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-600 flex items-center justify-center text-zinc-950 shadow-2xl shadow-amber-500/30">
-          <i data-lucide="scissors" class="w-7 h-7"></i>
+      <div class="landing-fade relative mx-auto w-full max-w-[540px]" style="animation-delay:.12s">
+        <div class="absolute inset-8 rounded-full bg-amber-500/15 blur-[80px]"></div>
+        <div class="landing-panel relative rounded-[30px] p-4 sm:p-6">
+          <div class="flex items-center justify-between border-b border-white/10 pb-4"><div><p class="text-[9px] font-bold uppercase tracking-[.22em] text-zinc-500">Live studio overview</p><p class="mt-1 font-display text-2xl text-white">Maison Aura</p></div><span class="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-emerald-300">● Studio active</span></div>
+          <div class="grid grid-cols-2 gap-3 py-5">
+            <div class="rounded-2xl border border-white/10 bg-black/20 p-4"><p class="text-[9px] uppercase tracking-wider text-zinc-500">Today's bookings</p><p class="mt-2 text-3xl font-semibold text-white">24</p><p class="mt-1 text-[10px] text-emerald-300">↑ Schedule overview</p></div>
+            <div class="rounded-2xl border border-white/10 bg-black/20 p-4"><p class="text-[9px] uppercase tracking-wider text-zinc-500">Stylist availability</p><p class="mt-2 text-3xl font-semibold text-white">4 <span class="text-sm text-zinc-500">/ 5</span></p><p class="mt-1 text-[10px] text-amber-200">Live chair status</p></div>
+          </div>
+          <div class="rounded-2xl border border-white/10 bg-black/20 p-4">
+            <div class="mb-4 flex items-center justify-between"><p class="text-[10px] font-bold uppercase tracking-[.17em] text-zinc-400">Appointment flow</p><span class="text-[9px] text-zinc-500">Today · sample preview</span></div>
+            <div class="space-y-3">
+              <div class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-300/10 text-amber-200"><i data-lucide="scissors" class="h-4 w-4"></i></span><div class="min-w-0 flex-1"><p class="text-xs font-semibold text-white">Signature haircut</p><p class="mt-1 text-[10px] text-zinc-500">10:30 · Emma Keller</p></div><span class="rounded-full bg-emerald-400/10 px-2.5 py-1 text-[9px] text-emerald-300">Confirmed</span></div>
+              <div class="h-px bg-white/[.07]"></div>
+              <div class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-indigo-300/10 text-indigo-200"><i data-lucide="sparkles" class="h-4 w-4"></i></span><div class="min-w-0 flex-1"><p class="text-xs font-semibold text-white">Colour &amp; gloss</p><p class="mt-1 text-[10px] text-zinc-500">11:45 · Lucas Weber</p></div><span class="rounded-full bg-amber-400/10 px-2.5 py-1 text-[9px] text-amber-200">In progress</span></div>
+              <div class="h-px bg-white/[.07]"></div>
+              <div class="flex items-center gap-3"><span class="grid h-9 w-9 place-items-center rounded-xl bg-rose-300/10 text-rose-200"><i data-lucide="heart" class="h-4 w-4"></i></span><div class="min-w-0 flex-1"><p class="text-xs font-semibold text-white">Luxury treatment</p><p class="mt-1 text-[10px] text-zinc-500">13:00 · Mia Laurent</p></div><span class="rounded-full bg-white/10 px-2.5 py-1 text-[9px] text-zinc-300">Upcoming</span></div>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between gap-4 text-[9px] uppercase tracking-[.15em] text-zinc-500"><span>Appointments · People · Performance</span><span class="landing-gold">SALON OS / GLOBAL</span></div>
         </div>
-        <h2 class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white">
-          Salon <span class="font-display italic text-amber-400 font-semibold">OS</span>
-        </h2>
+        <div class="landing-panel absolute -left-5 top-[24%] hidden rounded-2xl px-4 py-3 sm:block"><p class="text-[9px] uppercase tracking-wider text-zinc-500">Calendar sync</p><p class="mt-1 text-xs font-bold text-white">Always up to date <span class="landing-gold">✦</span></p></div>
+        <div class="landing-panel absolute -right-4 bottom-[12%] hidden rounded-2xl px-4 py-3 sm:block"><p class="text-[9px] uppercase tracking-wider text-zinc-500">Multi-currency POS</p><p class="mt-1 text-xs font-bold text-white">CHF · EUR · INR</p></div>
       </div>
-      <p class="text-sm sm:text-lg text-zinc-300 max-w-lg animate-fade-up">
-        Direct Slot Reservations · Stylist Formula Vault · Multi-Currency POS · GDPR &amp; FADP Ready
-      </p>
-      <div class="mt-6 flex flex-wrap justify-center gap-2 animate-fade-up">
-        <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-amber-300">🇨🇭 CHF · Zürich</span>
-        <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-200">🇪🇺 EUR · Europe</span>
-        <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-zinc-200">🇮🇳 INR · India</span>
-        <span class="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs text-emerald-300">✓ Zero-Queue Direct Slots</span>
-      </div>
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-3 animate-fade-up">
-        <button id="btn-launch-os" class="btn-gold-shimmer inline-flex items-center gap-2 px-7 py-3.5 rounded-xl text-zinc-950 font-extrabold text-sm shadow-xl shadow-amber-500/25">
-          <span>Enter Live Salon OS</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </button>
-      </div>
-    </div>
+    </section>
 
-    <button id="btn-skip-intro" class="absolute bottom-6 right-6 z-20 px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-zinc-300 transition backdrop-blur">
-      Skip Intro &rarr;
-    </button>
+    <section id="landing-platform" class="landing-shell relative z-10 py-14 sm:py-20">
+      <div class="mb-8 flex items-end justify-between gap-4"><div><p class="text-[10px] font-bold uppercase tracking-[.28em] landing-gold">One connected platform</p><h2 class="mt-3 font-display text-4xl text-white sm:text-5xl">The tools behind a<br><i class="landing-gold">remarkable salon.</i></h2></div><div class="hidden gap-2 sm:flex"><button id="landing-prev" class="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white transition hover:border-amber-300 hover:text-amber-200" aria-label="Previous features"><i data-lucide="arrow-left" class="h-4 w-4"></i></button><button id="landing-next" class="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white transition hover:border-amber-300 hover:text-amber-200" aria-label="Next features"><i data-lucide="arrow-right" class="h-4 w-4"></i></button></div></div>
+      <div id="landing-rail" class="landing-rail gap-4">
+        <article class="landing-panel rounded-3xl p-6"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-amber-300/10 text-amber-200"><i data-lucide="calendar-days" class="h-5 w-5"></i></span><p class="mt-7 text-[9px] font-bold uppercase tracking-[.2em] landing-gold">01 / Reservations</p><h3 class="mt-2 font-display text-2xl text-white">Bookings without friction</h3><p class="mt-3 text-sm leading-6 text-zinc-400">Let clients choose treatments, stylists and precise appointment times with a clear booking journey.</p></article>
+        <article class="landing-panel rounded-3xl p-6"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-300/10 text-indigo-200"><i data-lucide="users" class="h-5 w-5"></i></span><p class="mt-7 text-[9px] font-bold uppercase tracking-[.2em] landing-gold">02 / Team</p><h3 class="mt-2 font-display text-2xl text-white">A better stylist day</h3><p class="mt-3 text-sm leading-6 text-zinc-400">Daily schedules, chair availability, shift status, client notes and service progress in one desk.</p></article>
+        <article class="landing-panel rounded-3xl p-6"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-300/10 text-emerald-200"><i data-lucide="chart-no-axes-combined" class="h-5 w-5"></i></span><p class="mt-7 text-[9px] font-bold uppercase tracking-[.2em] landing-gold">03 / Performance</p><h3 class="mt-2 font-display text-2xl text-white">Know your business</h3><p class="mt-3 text-sm leading-6 text-zinc-400">Revenue, confirmed bookings, chair utilisation and a clear view of daily studio activity.</p></article>
+        <article class="landing-panel rounded-3xl p-6"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-rose-300/10 text-rose-200"><i data-lucide="wallet" class="h-5 w-5"></i></span><p class="mt-7 text-[9px] font-bold uppercase tracking-[.2em] landing-gold">04 / Checkout</p><h3 class="mt-2 font-display text-2xl text-white">Payments that fit</h3><p class="mt-3 text-sm leading-6 text-zinc-400">Multi-currency pricing, point-of-sale workflows, deposits and payment tracking.</p></article>
+        <article class="landing-panel rounded-3xl p-6"><span class="grid h-11 w-11 place-items-center rounded-2xl bg-sky-300/10 text-sky-200"><i data-lucide="languages" class="h-5 w-5"></i></span><p class="mt-7 text-[9px] font-bold uppercase tracking-[.2em] landing-gold">05 / Global</p><h3 class="mt-2 font-display text-2xl text-white">Speak every client's language</h3><p class="mt-3 text-sm leading-6 text-zinc-400">Switch the interface between English, German, French and Italian, with DeepL-powered translation.</p></article>
+      </div>
+      <div class="mt-4 flex items-center gap-2 text-[9px] uppercase tracking-[.18em] text-zinc-600"><span class="h-px w-8 bg-amber-500/60"></span> Swipe to explore <span class="ml-auto">01 — 05</span></div>
+    </section>
+
+    <section id="landing-workflow" class="landing-shell relative z-10 grid gap-8 py-14 sm:py-20 lg:grid-cols-[.8fr_1.2fr]">
+      <div><p class="text-[10px] font-bold uppercase tracking-[.28em] landing-gold">Simple by design</p><h2 class="mt-3 font-display text-4xl leading-tight text-white sm:text-5xl">From first booking<br>to final checkout.</h2><p class="mt-5 max-w-md text-sm leading-7 text-zinc-400">A connected flow keeps the front desk, stylists and salon owner working from the same picture — without juggling disconnected tools.</p></div>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <div class="landing-panel rounded-2xl p-5"><span class="text-3xl font-light landing-gold">01</span><h3 class="mt-8 text-sm font-bold text-white">Client books</h3><p class="mt-2 text-xs leading-6 text-zinc-400">Select a service, stylist and available slot.</p></div>
+        <div class="landing-panel rounded-2xl p-5"><span class="text-3xl font-light landing-gold">02</span><h3 class="mt-8 text-sm font-bold text-white">Team delivers</h3><p class="mt-2 text-xs leading-6 text-zinc-400">Stylists manage their day and update progress.</p></div>
+        <div class="landing-panel rounded-2xl p-5"><span class="text-3xl font-light landing-gold">03</span><h3 class="mt-8 text-sm font-bold text-white">Owner sees all</h3><p class="mt-2 text-xs leading-6 text-zinc-400">Track bookings, revenue and studio activity.</p></div>
+      </div>
+    </section>
+
+    <section id="landing-roles" class="landing-shell relative z-10 py-14 sm:py-20">
+      <div class="landing-panel grid gap-8 rounded-[30px] p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div><p class="text-[10px] font-bold uppercase tracking-[.28em] landing-gold">One salon. Every role.</p><h2 class="mt-3 max-w-2xl font-display text-4xl text-white sm:text-5xl">A workspace that moves<br>with your whole team.</h2><div class="mt-7 flex flex-wrap gap-2"><span class="rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-300">Client booking</span><span class="rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-300">Stylist desk</span><span class="rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-300">Owner HQ</span><span class="rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-300">Multi-currency POS</span><span class="rounded-full border border-white/10 px-4 py-2 text-xs text-zinc-300">Four languages</span></div></div>
+        <button id="btn-launch-os" class="landing-cta inline-flex items-center justify-center gap-3 rounded-xl px-7 py-4 text-sm font-extrabold transition">Explore the live workspace <i data-lucide="arrow-up-right" class="h-4 w-4"></i></button>
+      </div>
+    </section>
+    <footer class="landing-shell relative z-10 flex flex-col gap-3 border-t border-white/10 py-7 text-[10px] uppercase tracking-[.17em] text-zinc-600 sm:flex-row sm:items-center sm:justify-between"><span>Salon OS · Global Edition</span><span>Designed for modern salon operations · codvex.dev</span></footer>
+    <button id="btn-skip-intro" class="fixed bottom-5 right-5 z-30 rounded-full border border-white/15 bg-black/70 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-300 backdrop-blur transition hover:border-amber-300 hover:text-white">Continue to workspace →</button>
+    <div id="intro-stage-1" class="hidden"></div><div id="intro-stage-2" class="hidden"></div><div id="intro-bar-1" class="hidden"></div>
   </div>
 
   <!-- ==================== TOP COMMAND BAR (SIGNATURE OBSIDIAN & GOLD) ==================== -->
@@ -1342,22 +1408,10 @@
         introTimers.forEach(clearTimeout);
         introTimers = [];
         const overlay = $('intro-overlay');
-        const st1 = $('intro-stage-1');
-        const st2 = $('intro-stage-2');
-        const bar1 = $('intro-bar-1');
-
+        if (!overlay) return;
         overlay.classList.remove('intro-exit', 'hidden');
-        st1.classList.remove('hidden');
-        st2.classList.add('hidden');
-        bar1.style.width = '0%';
-
-        introTimers.push(setTimeout(() => { bar1.style.width = '100%'; }, 80));
-        introTimers.push(setTimeout(() => {
-          st1.classList.add('hidden');
-          st2.classList.remove('hidden');
-          if (window.lucide) lucide.createIcons();
-        }, 1650));
-        introTimers.push(setTimeout(() => { closeIntro(); }, 4300));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (window.lucide) lucide.createIcons();
       }
 
       function closeIntro() {
@@ -1527,10 +1581,11 @@
       }
       async function flushDeepLQueue() {
         deepLFlushTimer = null;
-        const entries = [...deepLQueue.entries()].slice(0, 35);
+        const first = deepLQueue.entries().next().value;
+        if (!first) return;
+        const lang = first[1].lang;
+        const entries = [...deepLQueue.entries()].filter(([,v]) => v.lang === lang).slice(0, 35);
         entries.forEach(([key]) => deepLQueue.delete(key));
-        if (!entries.length) return;
-        const lang = entries[0][1].lang;
         const generation = deepLGeneration;
         try {
           const response = await fetch('/api/translate', {
@@ -1550,6 +1605,7 @@
         }
         if (deepLQueue.size && !deepLFlushTimer) deepLFlushTimer = setTimeout(flushDeepLQueue, 180);
       }
+
       function translateVisibleInterface() {
         const lang = state.lang || 'en';
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -2495,7 +2551,21 @@
         $('btn-export-csv').addEventListener('click', exportDailyCsv);
 
         $('select-region').addEventListener('change', (e) => switchRegion(e.target.value));
-        $('select-lang').addEventListener('change', (e) => { state.lang = e.target.value; localStorage.setItem('salon-os-language', state.lang); deepLGeneration++; deepLQueue.clear(); document.documentElement.lang = state.lang; applyTranslations(); renderAll(); });
+        const changeLanguage = (lang) => {
+          state.lang = lang;
+          localStorage.setItem('salon-os-language', state.lang);
+          deepLGeneration++;
+          deepLQueue.clear();
+          document.documentElement.lang = state.lang;
+          $('select-lang').value = state.lang;
+          $('landing-lang').value = state.lang;
+          applyTranslations();
+          renderAll();
+        };
+        $('select-lang').addEventListener('change', (e) => changeLanguage(e.target.value));
+        $('landing-lang').addEventListener('change', (e) => changeLanguage(e.target.value));
+        $('landing-prev').addEventListener('click', () => $('landing-rail').scrollBy({ left: -340, behavior: 'smooth' }));
+        $('landing-next').addEventListener('click', () => $('landing-rail').scrollBy({ left: 340, behavior: 'smooth' }));
 
         document.querySelectorAll('.portal-tab').forEach((btn) => btn.addEventListener('click', () => setPortal(btn.getAttribute('data-portal'))));
         document.querySelectorAll('.client-subtab').forEach((btn) => btn.addEventListener('click', () => setClientSubTab(btn.getAttribute('data-client-tab'))));
@@ -2856,6 +2926,7 @@
         const languageObserver = new MutationObserver(() => translateVisibleInterface());
         languageObserver.observe(document.body, { childList: true, subtree: true });
         $('select-lang').value = state.lang || 'en';
+        $('landing-lang').value = state.lang || 'en';
         document.documentElement.lang = state.lang || 'en';
         setClientSubTab('book');
         setOwnerSubTab('overview');

@@ -147,6 +147,8 @@
     .lux-card button, .lux-card select, .lux-card input, .lux-card textarea { min-width: 0; max-width: 100%; }
     .lux-card button span, .lux-card label, .lux-card p, .lux-card h1, .lux-card h2, .lux-card h3 { overflow-wrap: anywhere; }
     .portal-tab { min-width: 0; }
+    .salon-workspace-rail .portal-tab { color: #78716c; }
+    .salon-workspace-rail .portal-tab.bg-\\[\\#0E0E11\\] { color: #fbbf24; }
     .portal-tab span { min-width: 0; overflow-wrap: anywhere; }
     #select-lang { width: clamp(92px, 10vw, 124px); }
     #select-region { width: clamp(112px, 12vw, 145px); }
@@ -360,6 +362,13 @@
       </button>
     </div>
   </header>
+
+  <!-- Desktop workspace rail: fast switching between the three connected roles. -->
+  <aside class="salon-workspace-rail fixed left-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-2 rounded-2xl border border-[#E5E0D5] bg-white/90 p-2 shadow-xl shadow-zinc-900/5 backdrop-blur 2xl:flex" aria-label="Workspace navigation">
+    <button data-portal="client" class="portal-tab flex h-12 w-12 flex-col items-center justify-center gap-1 rounded-xl text-[9px] font-semibold transition" title="Client booking" aria-label="Client booking"><i data-lucide="calendar-check" class="h-4 w-4"></i><span>Client</span></button>
+    <button data-portal="stylist" class="portal-tab flex h-12 w-12 flex-col items-center justify-center gap-1 rounded-xl text-[9px] font-semibold transition" title="Stylist desk" aria-label="Stylist desk"><i data-lucide="sparkles" class="h-4 w-4"></i><span>Team</span></button>
+    <button data-portal="owner" class="portal-tab flex h-12 w-12 flex-col items-center justify-center gap-1 rounded-xl text-[9px] font-semibold transition" title="Owner HQ" aria-label="Owner HQ"><i data-lucide="layout-dashboard" class="h-4 w-4"></i><span>Owner</span></button>
+  </aside>
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 pb-16">

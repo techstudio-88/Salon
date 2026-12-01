@@ -257,10 +257,10 @@
 
         <!-- Language Switcher -->
         <select id="select-lang" aria-label="Language" class="px-2 py-1.5 rounded-lg bg-[#F2EFE8] border border-[#E5E0D5] text-[11px] font-bold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-400">
-          <option value="en">EN</option>
-          <option value="de">DE</option>
-          <option value="fr">FR</option>
-          <option value="it">IT</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="it">Italiano</option>
         </select>
 
         <!-- Simulate Incoming Slot -->
@@ -1150,7 +1150,7 @@
 
       let state = {
         region: 'CH',
-        lang: 'en',
+        lang: localStorage.getItem('salon-os-language') || 'en',
         activePortal: 'client',
         clientSubTab: 'book',
         ownerSubTab: 'overview',
@@ -1496,18 +1496,74 @@
         const translated = row[['en','de','fr','it'].indexOf(lang)] || phrase;
         return value.replace(phrase, translated);
       }
+      // DeepL-backed translation for every UI string not covered by the local glossary.
+      // The API key never reaches the browser; requests go through /api/translate.
+      const deepLCache = new Map();
+      const deepLQueue = new Map();
+      let deepLFlushTimer = null;
+      let deepLGeneration = 0;
+      const DEEPL_TARGET = { de: 'DE', fr: 'FR', it: 'IT' };
+      function cacheDeepL(key, value) {
+        deepLCache.set(key, value);
+        try {
+          const stored = JSON.parse(localStorage.getItem('salon-os-deepl-cache') || '{}');
+          stored[key] = value;
+          const entries = Object.entries(stored).slice(-1200);
+          localStorage.setItem('salon-os-deepl-cache', JSON.stringify(Object.fromEntries(entries)));
+        } catch (_) {}
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem('salon-os-deepl-cache') || '{}');
+        Object.entries(saved).forEach(([k,v]) => deepLCache.set(k,v));
+      } catch (_) {}
+      function enqueueDeepL(original, lang, apply) {
+        const clean = String(original || '').trim();
+        if (!clean || clean.length < 2 || clean.length > 1800 || /^[\d\W_]+$/.test(clean)) return;
+        const key = lang + '::' + clean;
+        if (deepLCache.has(key)) { apply(deepLCache.get(key)); return; }
+        if (!deepLQueue.has(key)) deepLQueue.set(key, { text: clean, lang, applies: [] });
+        deepLQueue.get(key).applies.push(apply);
+        if (!deepLFlushTimer) deepLFlushTimer = setTimeout(flushDeepLQueue, 180);
+      }
+      async function flushDeepLQueue() {
+        deepLFlushTimer = null;
+        const entries = [...deepLQueue.entries()].slice(0, 35);
+        entries.forEach(([key]) => deepLQueue.delete(key));
+        if (!entries.length) return;
+        const lang = entries[0][1].lang;
+        const generation = deepLGeneration;
+        try {
+          const response = await fetch('/api/translate', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target_lang: DEEPL_TARGET[lang], text: entries.map(([,v]) => v.text) })
+          });
+          if (!response.ok) throw new Error('Translation service unavailable');
+          const data = await response.json();
+          (data.translations || []).forEach((item, index) => {
+            const [key, entry] = entries[index] || [];
+            if (!key || !item?.text) return;
+            cacheDeepL(key, item.text);
+            if (generation === deepLGeneration && state.lang === lang) entry.applies.forEach(fn => fn(item.text));
+          });
+        } catch (error) {
+          console.warn('DeepL translation fallback:', error.message);
+        }
+        if (deepLQueue.size && !deepLFlushTimer) deepLFlushTimer = setTimeout(flushDeepLQueue, 180);
+      }
       function translateVisibleInterface() {
         const lang = state.lang || 'en';
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         const nodes = [];
         while (walker.nextNode()) nodes.push(walker.currentNode);
         nodes.forEach(node => {
-          if (node.parentElement?.closest('[data-i18n]')) return;
-          if (!node.__uiOriginal) node.__uiOriginal = node.nodeValue;
+          if (node.parentElement?.closest('[data-i18n],script,style,svg,code,pre,[data-no-translate]')) return;
+          if (node.__uiOriginal === undefined) node.__uiOriginal = node.nodeValue;
           const original = node.__uiOriginal;
           if (!original || !original.trim()) return;
-          const translated = lang === 'en' ? original : translatePhrase(original, lang);
-          if (translated !== node.nodeValue) node.nodeValue = translated;
+          if (lang === 'en') { if (node.nodeValue !== original) node.nodeValue = original; return; }
+          const local = translatePhrase(original, lang);
+          if (local !== original) { if (node.nodeValue !== local) node.nodeValue = local; return; }
+          enqueueDeepL(original, lang, translated => { if (node.isConnected && node.__uiOriginal === original) node.nodeValue = translated; });
         });
         document.querySelectorAll('input[placeholder],textarea[placeholder],button[title],[aria-label]').forEach(el => {
           ['placeholder','title','aria-label'].forEach(attr => {
@@ -1516,8 +1572,11 @@
             if (!current && !el.hasAttribute(originalAttr)) return;
             if (!el.hasAttribute(originalAttr) && current) el.setAttribute(originalAttr, current);
             const original = el.getAttribute(originalAttr) || current;
-            const translated = lang === 'en' ? original : translatePhrase(original, lang);
-            if (translated) el.setAttribute(attr, translated);
+            if (!original) return;
+            if (lang === 'en') { el.setAttribute(attr, original); return; }
+            const local = translatePhrase(original, lang);
+            if (local !== original) { el.setAttribute(attr, local); return; }
+            enqueueDeepL(original, lang, translated => { if (el.isConnected && el.getAttribute(originalAttr) === original) el.setAttribute(attr, translated); });
           });
         });
       }
@@ -2436,7 +2495,7 @@
         $('btn-export-csv').addEventListener('click', exportDailyCsv);
 
         $('select-region').addEventListener('change', (e) => switchRegion(e.target.value));
-        $('select-lang').addEventListener('change', (e) => { state.lang = e.target.value; document.documentElement.lang = state.lang; applyTranslations(); renderAll(); });
+        $('select-lang').addEventListener('change', (e) => { state.lang = e.target.value; localStorage.setItem('salon-os-language', state.lang); deepLGeneration++; deepLQueue.clear(); document.documentElement.lang = state.lang; applyTranslations(); renderAll(); });
 
         document.querySelectorAll('.portal-tab').forEach((btn) => btn.addEventListener('click', () => setPortal(btn.getAttribute('data-portal'))));
         document.querySelectorAll('.client-subtab').forEach((btn) => btn.addEventListener('click', () => setClientSubTab(btn.getAttribute('data-client-tab'))));
@@ -2797,6 +2856,7 @@
         const languageObserver = new MutationObserver(() => translateVisibleInterface());
         languageObserver.observe(document.body, { childList: true, subtree: true });
         $('select-lang').value = state.lang || 'en';
+        document.documentElement.lang = state.lang || 'en';
         setClientSubTab('book');
         setOwnerSubTab('overview');
         setPortal('client');
